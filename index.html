@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Image Resizer - Kay Lab</title>
+  <!-- Google Fonts for Premium Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- CSS Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+  <!-- JSZip library for zip download -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" referrerpolicy="no-referrer"></script>
+  <!-- Main Application Logic -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header Area -->
+    <header class="app-header">
+      <div class="header-logo-container">
+        <img src="kay_lab_logo_transparent.png" alt="Kay Lab Logo" class="app-logo" id="appLogo">
+      </div>
+      <h1 class="app-title" id="appTitle">Smart Image Resizer</h1>
+    </header>
+
+    <main class="app-main">
+      <!-- Page Title Banner -->
+      <div class="page-title-banner">
+        <h2 class="banner-title">Smart & Secure Image Resizing</h2>
+        <p class="banner-subtitle">이미지를 원하는 비율과 해상도로 손쉽게 편집하고 변환해 보세요.</p>
+      </div>
+
+      <!-- Main Content Layout (Side-by-Side on Desktop) -->
+      <div class="main-content-layout">
+        <!-- File Upload Area -->
+        <section class="section-upload">
+          <div class="dropzone" id="dropzone">
+            <input type="file" id="fileInput" multiple accept="image/*" class="file-input">
+            <div class="dropzone-content">
+              <div class="upload-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                </svg>
+              </div>
+              <p class="upload-text-main">이미지 파일을 드래그 앤 드롭하거나 클릭하여 업로드하세요</p>
+              <p class="upload-text-sub">PNG, JPG, JPEG, WEBP, GIF 형식 지원 (여러 파일 가능)</p>
+              <button type="button" class="btn btn-upload-trigger">파일 선택</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Settings Option Area -->
+        <section class="section-settings">
+          <div class="card settings-card">
+            <h2 class="section-title">옵션 설정</h2>
+            
+            <div class="settings-grid">
+              <!-- Canvas Ratio Option -->
+              <div class="settings-group">
+                <label class="group-label">캔버스 비율 선택</label>
+                <div class="ratio-options-grid">
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="1:1" checked>
+                    <span class="ratio-box">
+                      <span class="ratio-preview square"></span>
+                      <span class="ratio-text">1:1</span>
+                    </span>
+                  </label>
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="3:4">
+                    <span class="ratio-box">
+                      <span class="ratio-preview vertical-3-4"></span>
+                      <span class="ratio-text">3:4</span>
+                    </span>
+                  </label>
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="4:3">
+                    <span class="ratio-box">
+                      <span class="ratio-preview horizontal-4-3"></span>
+                      <span class="ratio-text">4:3</span>
+                    </span>
+                  </label>
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="9:16">
+                    <span class="ratio-box">
+                      <span class="ratio-preview vertical-9-16"></span>
+                      <span class="ratio-text">9:16</span>
+                    </span>
+                  </label>
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="16:9">
+                    <span class="ratio-box">
+                      <span class="ratio-preview horizontal-16-9"></span>
+                      <span class="ratio-text">16:9</span>
+                    </span>
+                  </label>
+                  <label class="ratio-radio-label">
+                    <input type="radio" name="ratio" value="custom" id="ratioCustomRadio">
+                    <span class="ratio-box">
+                      <span class="ratio-preview custom-ratio-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v16.5m0-16.5h16.5m-16.5 0l16.5 16.5M20.25 3.75v16.5m0-16.5H3.75" />
+                        </svg>
+                      </span>
+                      <span class="ratio-text">커스텀</span>
+                    </span>
+                  </label>
+                </div>
+
+                <!-- Custom Ratio Input Form (Initially Hidden) -->
+                <div class="custom-ratio-inputs" id="customRatioInputs">
+                  <div class="input-inline">
+                    <div class="input-field">
+                      <label for="customWidth">가로 비율</label>
+                      <input type="number" id="customWidth" min="1" max="10000" value="16" placeholder="예: 16">
+                    </div>
+                    <span class="ratio-separator">:</span>
+                    <div class="input-field">
+                      <label for="customHeight">세로 비율</label>
+                      <input type="number" id="customHeight" min="1" max="10000" value="9" placeholder="예: 9">
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Output Size Option -->
+              <div class="settings-group">
+                <label class="group-label">출력 크기(해상도) 설정</label>
+                <div class="size-options-wrapper">
+                  <select id="sizeSelector" class="size-select">
+                    <option value="original" selected>원본 크기 유지 (품질 최우선)</option>
+                    <option value="1920">FHD (가로 1920px 기준)</option>
+                    <option value="1280">HD (가로 1280px 기준)</option>
+                    <option value="800">웹 최적화 (가로 800px 기준)</option>
+                    <option value="custom">직접 지정 (커스텀 가로 px)</option>
+                  </select>
+                </div>
+
+                <!-- Custom Size Input Form (Initially Hidden) -->
+                <div class="custom-size-inputs" id="customSizeInputs" style="display: none;">
+                  <div class="input-field">
+                    <label for="customTargetWidth">출력 가로 크기 (px)</label>
+                    <input type="number" id="customTargetWidth" min="10" max="10000" value="1080" placeholder="예: 1080">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Resize Mode Option -->
+              <div class="settings-group">
+                <label class="group-label">리사이즈 모드</label>
+                <div class="mode-options-grid">
+                  <label class="mode-radio-label">
+                    <input type="radio" name="mode" value="padding" checked>
+                    <span class="mode-box">
+                      <span class="mode-title">여백 채우기 (Padding)</span>
+                      <span class="mode-desc">종횡비를 유지하고 빈 공간을 지정 색상으로 채웁니다.</span>
+                    </span>
+                  </label>
+                  <label class="mode-radio-label">
+                    <input type="radio" name="mode" value="crop">
+                    <span class="mode-box">
+                      <span class="mode-title">자르기 (Crop)</span>
+                      <span class="mode-desc">종횡비에 맞춰 이미지의 일부를 잘라내어 채웁니다.</span>
+                    </span>
+                  </label>
+                </div>
+
+                <!-- Color Picker Option (Enabled in Padding mode) -->
+                <div class="color-picker-container" id="colorPickerContainer">
+                  <label for="bgColor" class="color-label">여백 배경색 지정</label>
+                  <div class="color-picker-wrapper">
+                    <input type="color" id="bgColor" value="#ffffff" class="color-picker-input">
+                    <input type="text" id="bgColorHex" value="#ffffff" class="color-hex-text" uppercase maxlength="7">
+                    <div class="preset-colors">
+                      <button type="button" class="preset-color-btn" style="background-color: #ffffff;" data-color="#ffffff" title="White"></button>
+                      <button type="button" class="preset-color-btn" style="background-color: #000000;" data-color="#000000" title="Black"></button>
+                      <button type="button" class="preset-color-btn" style="background-color: #f3f4f6;" data-color="#f3f4f6" title="Light Gray"></button>
+                      <button type="button" class="preset-color-btn" style="background-color: #e0f2fe;" data-color="#e0f2fe" title="Sky Blue"></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Uploaded Files List and Processing Status -->
+      <section class="section-files" id="sectionFiles" style="display: none;">
+        <div class="card files-card">
+          <div class="files-header">
+            <h2 class="section-title">작업 대상 파일 (<span id="fileCount">0</span>개)</h2>
+            <button type="button" class="btn btn-secondary btn-sm" id="btnClearAll">전체 삭제</button>
+          </div>
+          
+          <div class="files-list" id="filesList">
+            <!-- Files dynamically added via JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Batch Action Area -->
+      <section class="section-actions" id="sectionActions" style="display: none;">
+        <div class="action-bar">
+          <div class="action-status">
+            <span class="status-indicator-dot" id="statusIndicator"></span>
+            <span class="status-message-text" id="statusMessage">대기 중...</span>
+          </div>
+          <div class="action-buttons-group">
+            <button type="button" class="btn btn-primary" id="btnConvertAll">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="btn-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75z" />
+              </svg>
+              모든 이미지 변환 시작
+            </button>
+            <button type="button" class="btn btn-success" id="btnDownloadAll" disabled>
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" class="btn-icon">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 13.5l3 3m0 0l3-3m-3 3v-6m1.06-4.19l-2.12-2.12a1.5 1.5 0 00-1.061-.44H4.5A2.25 2.25 0 002.25 6v12a2.25 2.25 0 002.25 2.25h15A2.25 2.25 0 0021.75 18V9a2.25 2.25 0 00-2.25-2.25h-5.379a1.5 1.5 0 01-1.06-.44z" />
+              </svg>
+              모든 이미지 압축 다운로드 (ZIP)
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer Area -->
+    <footer class="app-footer">
+      <p>&copy; 2026 Kay Lab. All rights reserved.</p>
+    </footer>
+  </div>
+</body>
+</html>
